@@ -1,57 +1,71 @@
-import { categories } from './researchData.js';
 import ResearchChart from './ResearchChart.jsx';
-import useResearchData from './useResearchData.js';
+import data from '../../data/researchSummary.json';
 import googleLinks from '../../data/googleLinks.json';
 
+const labels = {
+  academic_research: { label: 'Riset akademik', color: '#334fc8', dash: '' },
+  cybersecurity: { label: 'Keamanan siber', color: '#087065', dash: '8 4' },
+  technology: { label: 'Teknologi', color: '#ad4c0a', dash: '2 4' },
+  financial_and_banking: { label: 'Keuangan dan perbankan', color: '#a52b76', dash: '10 4 2 4' },
+};
+const series = data.categoryCounts.map(item => ({
+  ...item,
+  ...(labels[item.id] ?? { label: item.id.replaceAll('_', ' '), color: '#505975' }),
+}));
 const resourceLabels = { docs: 'Google Docs', sheets: 'Google Sheets', slides: 'Google Slides', colab: 'Google Colab' };
+const resources = Object.entries(googleLinks).filter(([type, url]) => resourceLabels[type] && /^https:\/\//.test(url));
+const largestCategoryCount = Math.max(1, series[0].count);
+const formatCount = new Intl.NumberFormat('id-ID');
+const firstYear = data.points[0].year;
+const lastYear = data.points.at(-1).year;
 
 export default function ResearchSection() {
-  const { data, source, checkedAt, error, loading, liveUrl, refreshMs, retry } = useResearchData();
-  const resources = Object.entries(googleLinks).filter(([type, url]) => resourceLabels[type] && /^https:\/\//.test(url));
-  const latest = data?.points.at(-1);
-  const previous = data?.points.at(-2);
-
   return <section id="perkembangan-riset" className="section research-section" aria-labelledby="research-heading">
     <div className="intro">
-      <p className="eyebrow">Empat kategori riset</p>
       <h2 id="research-heading">Perkembangan riset kuantum di sektor keuangan</h2>
-      <p>Jumlah entri terdokumentasi menurut tahun dan kategori dalam katalog riset.</p>
+      <p>{formatCount.format(data.uniquePublications)} publikasi unik dalam dataset OpenAlex ({firstYear}–{lastYear}). Grafik mencakup seluruh dataset riset kuantum, termasuk kategori Keuangan dan perbankan.</p>
     </div>
-    <div className="research-status" role="status">
-      {loading && <p>Memuat data riset…</p>}
-      {source === 'snapshot' && <p><strong>Snapshot lokal</strong> · Research Mapping dari pemetaan_riset_quantum_keuangan.xlsx.</p>}
-      {source === 'live' && <p><strong>Google Sheets</strong> · Dicek {checkedAt.toLocaleString('id-ID')} · Interval {refreshMs / 1000} detik.</p>}
-      {error && <p>{data ? 'Data terakhir yang berhasil dimuat tetap ditampilkan. ' : ''}{error}</p>}
-      {(error || liveUrl) && <button className="cta" type="button" onClick={retry}>Muat ulang data</button>}
-    </div>
-    {data && <>
-      <figure className="research-panel">
-        <figcaption><h3>Tren gabungan A–D</h3></figcaption>
-        <ul className="research-legend">{categories.map(item =>
-          <li key={item.id}><svg width="26" height="9" aria-hidden="true"><line x1="0" y1="4" x2="26" y2="4" stroke={item.color} strokeDasharray={item.dash} strokeWidth="3" /></svg>{item.id} · {item.label}</li>)}</ul>
-        <div className="research-chart-scroll" tabIndex={0} role="region" aria-label="Grafik tren yang dapat digulir">
-          <ResearchChart points={data.points} series={categories} title="Jumlah entri riset per tahun untuk empat kategori" />
-        </div>
-      </figure>
-      <div className="research-grid">{categories.map(item => {
-        const delta = previous ? latest[item.id] - previous[item.id] : null;
-        return <figure className="research-panel research-mini" key={item.id}>
-          <figcaption><h3>{item.id} · {item.label}</h3>
-            <p><strong>{latest[item.id]}</strong> entri pada {latest.year}
-              {delta !== null && <span> · {delta > 0 ? '+' : ''}{delta} vs. {previous.year}</span>}</p></figcaption>
-          <ResearchChart compact points={data.points} series={[item]} title={`Tren jumlah entri ${item.label}`} />
-        </figure>;
-      })}</div>
-      <details className="research-panel"><summary>Lihat tabel dan metode penghitungan</summary>
-        <p className="meta">{data.validRows} baris valid · {data.skippedRows} baris dilewati. Satu baris dihitung sekali di setiap kategori yang tercantum. Penanda kemiripan tidak menghapus entri. Nol berarti katalog tidak memuat entri pada kombinasi tahun dan kategori tersebut.</p>
-        <div className="tablebox" tabIndex={0} role="region" aria-label="Tabel jumlah riset menurut tahun">
-          <table><caption>Jumlah entri per tahun</caption><thead><tr><th scope="col">Tahun</th>{categories.map(item =>
-            <th key={item.id} scope="col" title={item.label}>{item.id}</th>)}</tr></thead>
-            <tbody>{data.points.map(row => <tr key={row.year}><th scope="row">{row.year}</th>{categories.map(item => <td key={item.id}>{row[item.id]}</td>)}</tr>)}</tbody>
-          </table>
-        </div>
-      </details>
-    </>}
+    <figure className="research-panel">
+      <figcaption><h3>Tren publikasi per tahun dan kategori</h3></figcaption>
+      <ul className="research-legend">{series.map(item =>
+        <li key={item.id}><svg width="26" height="9" aria-hidden="true"><line x1="0" y1="4" x2="26" y2="4" stroke={item.color} strokeDasharray={item.dash} strokeWidth="3" /></svg>{item.label}</li>)}</ul>
+      <div className="research-chart-scroll" tabIndex={0} role="region" aria-label="Grafik tren yang dapat digulir">
+        <ResearchChart points={data.points} series={series} />
+      </div>
+    </figure>
+    <figure className="research-panel">
+      <figcaption><h3>Distribusi publikasi menurut kategori</h3><p className="meta">Jumlah publikasi unik</p></figcaption>
+      <ul className="research-category-bars">{series.map(item =>
+        <li key={item.id}>
+          <div className="research-category-track">
+            <span className="research-category-bar" style={{ height: `${100 * item.count / largestCategoryCount}%`, backgroundColor: item.color }}>
+              <span>{formatCount.format(item.count)}</span>
+            </span>
+          </div>
+          <span>{item.label}</span>
+        </li>)}</ul>
+    </figure>
+    {data.topKeywords.length > 0 && <figure className="research-panel">
+      <figcaption><h3>{data.topKeywords.length} kata kunci teratas</h3><p className="meta">Frekuensi kemunculan</p></figcaption>
+      <ol className="research-keyword-bars">{data.topKeywords.map(({ label, count }) =>
+        <li key={label}>
+          <span>{label}</span>
+          <span className="research-keyword-track" aria-hidden="true">
+            <span style={{ width: `${100 * count / data.topKeywords[0].count}%` }} />
+          </span>
+          <span>{formatCount.format(count)}</span>
+        </li>)}</ol>
+    </figure>}
+    <details className="research-panel">
+      <summary>Lihat tabel dan metode penghitungan</summary>
+      <p className="meta">Tren dan distribusi menghitung ID OpenAlex unik di setiap kategori. Satu publikasi dapat masuk ke beberapa kategori. Publikasi tanpa kategori tetap masuk dalam total publikasi. Kategori mengikuti klasifikasi di sumber, termasuk entri berstatus perlu ditinjau. Frekuensi kata kunci dihitung dari seluruh dataset setelah spasi di tepi dibuang dan huruf diseragamkan ke huruf kecil.</p>
+      <div className="tablebox" tabIndex={0} role="region" aria-label="Tabel jumlah publikasi menurut tahun">
+        <table><caption>Jumlah publikasi unik per tahun dan kategori</caption><thead><tr><th scope="col">Tahun</th>{series.map(item =>
+          <th key={item.id} scope="col">{item.label}</th>)}</tr></thead>
+          <tbody>{data.points.map(({ year, counts }) => <tr key={year}><th scope="row">{year}</th>{series.map(item => <td key={item.id}>{formatCount.format(counts[item.id])}</td>)}</tr>)}</tbody>
+        </table>
+      </div>
+    </details>
     {resources.length > 0 && <nav className="research-resources" aria-label="Dokumen sumber Google">
       {resources.map(([type, url]) => <a key={type} href={url}>{resourceLabels[type]} ↗</a>)}
     </nav>}

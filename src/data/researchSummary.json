@@ -1,0 +1,328 @@
+{
+  "uniquePublications": 203694,
+  "categoryCounts": [
+    {
+      "id": "academic_research",
+      "count": 42628
+    },
+    {
+      "id": "cybersecurity",
+      "count": 26325
+    },
+    {
+      "id": "technology",
+      "count": 14130
+    },
+    {
+      "id": "financial_and_banking",
+      "count": 113
+    }
+  ],
+  "points": [
+    {
+      "year": 2000,
+      "counts": {
+        "academic_research": 611,
+        "cybersecurity": 143,
+        "financial_and_banking": 0,
+        "technology": 48
+      }
+    },
+    {
+      "year": 2001,
+      "counts": {
+        "academic_research": 728,
+        "cybersecurity": 172,
+        "financial_and_banking": 0,
+        "technology": 50
+      }
+    },
+    {
+      "year": 2002,
+      "counts": {
+        "academic_research": 778,
+        "cybersecurity": 265,
+        "financial_and_banking": 0,
+        "technology": 122
+      }
+    },
+    {
+      "year": 2003,
+      "counts": {
+        "academic_research": 836,
+        "cybersecurity": 291,
+        "financial_and_banking": 0,
+        "technology": 144
+      }
+    },
+    {
+      "year": 2004,
+      "counts": {
+        "academic_research": 924,
+        "cybersecurity": 407,
+        "financial_and_banking": 1,
+        "technology": 196
+      }
+    },
+    {
+      "year": 2005,
+      "counts": {
+        "academic_research": 1013,
+        "cybersecurity": 594,
+        "financial_and_banking": 0,
+        "technology": 217
+      }
+    },
+    {
+      "year": 2006,
+      "counts": {
+        "academic_research": 1120,
+        "cybersecurity": 639,
+        "financial_and_banking": 1,
+        "technology": 250
+      }
+    },
+    {
+      "year": 2007,
+      "counts": {
+        "academic_research": 1180,
+        "cybersecurity": 602,
+        "financial_and_banking": 4,
+        "technology": 272
+      }
+    },
+    {
+      "year": 2008,
+      "counts": {
+        "academic_research": 1129,
+        "cybersecurity": 602,
+        "financial_and_banking": 1,
+        "technology": 255
+      }
+    },
+    {
+      "year": 2009,
+      "counts": {
+        "academic_research": 1287,
+        "cybersecurity": 687,
+        "financial_and_banking": 1,
+        "technology": 267
+      }
+    },
+    {
+      "year": 2010,
+      "counts": {
+        "academic_research": 1264,
+        "cybersecurity": 645,
+        "financial_and_banking": 3,
+        "technology": 287
+      }
+    },
+    {
+      "year": 2011,
+      "counts": {
+        "academic_research": 1462,
+        "cybersecurity": 711,
+        "financial_and_banking": 1,
+        "technology": 293
+      }
+    },
+    {
+      "year": 2012,
+      "counts": {
+        "academic_research": 1527,
+        "cybersecurity": 726,
+        "financial_and_banking": 0,
+        "technology": 332
+      }
+    },
+    {
+      "year": 2013,
+      "counts": {
+        "academic_research": 1525,
+        "cybersecurity": 757,
+        "financial_and_banking": 3,
+        "technology": 397
+      }
+    },
+    {
+      "year": 2014,
+      "counts": {
+        "academic_research": 1577,
+        "cybersecurity": 864,
+        "financial_and_banking": 4,
+        "technology": 420
+      }
+    },
+    {
+      "year": 2015,
+      "counts": {
+        "academic_research": 1511,
+        "cybersecurity": 809,
+        "financial_and_banking": 1,
+        "technology": 376
+      }
+    },
+    {
+      "year": 2016,
+      "counts": {
+        "academic_research": 1521,
+        "cybersecurity": 904,
+        "financial_and_banking": 0,
+        "technology": 455
+      }
+    },
+    {
+      "year": 2017,
+      "counts": {
+        "academic_research": 1592,
+        "cybersecurity": 880,
+        "financial_and_banking": 1,
+        "technology": 471
+      }
+    },
+    {
+      "year": 2018,
+      "counts": {
+        "academic_research": 1637,
+        "cybersecurity": 1017,
+        "financial_and_banking": 3,
+        "technology": 528
+      }
+    },
+    {
+      "year": 2019,
+      "counts": {
+        "academic_research": 1619,
+        "cybersecurity": 1170,
+        "financial_and_banking": 2,
+        "technology": 659
+      }
+    },
+    {
+      "year": 2020,
+      "counts": {
+        "academic_research": 1579,
+        "cybersecurity": 1161,
+        "financial_and_banking": 1,
+        "technology": 661
+      }
+    },
+    {
+      "year": 2021,
+      "counts": {
+        "academic_research": 1515,
+        "cybersecurity": 1266,
+        "financial_and_banking": 7,
+        "technology": 794
+      }
+    },
+    {
+      "year": 2022,
+      "counts": {
+        "academic_research": 1379,
+        "cybersecurity": 1247,
+        "financial_and_banking": 3,
+        "technology": 680
+      }
+    },
+    {
+      "year": 2023,
+      "counts": {
+        "academic_research": 1634,
+        "cybersecurity": 1540,
+        "financial_and_banking": 4,
+        "technology": 745
+      }
+    },
+    {
+      "year": 2024,
+      "counts": {
+        "academic_research": 1738,
+        "cybersecurity": 1878,
+        "financial_and_banking": 5,
+        "technology": 966
+      }
+    },
+    {
+      "year": 2025,
+      "counts": {
+        "academic_research": 2775,
+        "cybersecurity": 2785,
+        "financial_and_banking": 20,
+        "technology": 1568
+      }
+    },
+    {
+      "year": 2026,
+      "counts": {
+        "academic_research": 7167,
+        "cybersecurity": 3563,
+        "financial_and_banking": 47,
+        "technology": 2677
+      }
+    }
+  ],
+  "topKeywords": [
+    {
+      "label": "quantum key distribution",
+      "count": 15438
+    },
+    {
+      "label": "quantum entanglement",
+      "count": 14119
+    },
+    {
+      "label": "quantum mechanics",
+      "count": 13465
+    },
+    {
+      "label": "decoherence",
+      "count": 10447
+    },
+    {
+      "label": "quantum foundations",
+      "count": 9612
+    },
+    {
+      "label": "quantum measurement",
+      "count": 9596
+    },
+    {
+      "label": "quantum cryptography",
+      "count": 8335
+    },
+    {
+      "label": "open quantum systems",
+      "count": 7729
+    },
+    {
+      "label": "quantum information",
+      "count": 7703
+    },
+    {
+      "label": "quantum computing",
+      "count": 6777
+    },
+    {
+      "label": "quantum communication",
+      "count": 6347
+    },
+    {
+      "label": "superconducting qubits",
+      "count": 6122
+    },
+    {
+      "label": "entanglement",
+      "count": 6022
+    },
+    {
+      "label": "measurement problem",
+      "count": 6001
+    },
+    {
+      "label": "quantum teleportation",
+      "count": 5653
+    }
+  ]
+}

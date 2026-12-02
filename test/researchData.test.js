@@ -1,47 +1,44 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import test from 'node:test';
-import { loadResearchCsv, parseResearchCsv, validateSheetsCsvUrl } from '../src/features/research/researchData.js';
 
-test('preserves entries and supports multi-category rows, quoted columns and missing years', () => {
-  const result = parseResearchCsv('\uFEFFTahun,Kelompok,Judul\r\n1994,D — Cybersecurity,"Shor, 1994"\r\n1996,A/B — metode hybrid,"Metode, simulasi"\r\n1996,A — Pasar; A — Pasar; D — Cybersecurity,Uji\r\n2020,X,Lewati');
-  assert.deepEqual(result, {
-    validRows: 3,
-    skippedRows: 1,
-    points: [
-      { year: 1994, A: 0, B: 0, C: 0, D: 1 },
-      { year: 1995, A: 0, B: 0, C: 0, D: 0 },
-      { year: 1996, A: 2, B: 1, C: 0, D: 1 },
-    ],
+test('the bundled summary contains consistent data for all three charts', async () => {
+  const data = JSON.parse(await readFile(new URL('../src/data/researchSummary.json', import.meta.url), 'utf8'));
+  assert.ok(data.uniquePublications > 0);
+  assert.ok(data.points.length > 1);
+  assert.ok(data.categoryCounts.some(({ id, count }) => id === 'financial_and_banking' && count > 0));
+  assert.ok(data.topKeywords.length > 0 && data.topKeywords.length <= 15);
+  for (const { id, count } of data.categoryCounts) {
+    assert.ok(data.points.every(point => Number.isInteger(point.counts[id])));
+    assert.ok(data.points.reduce((sum, point) => sum + point.counts[id], 0) >= count);
+  }
+});
+
+test('aggregation uses unique IDs for category charts and counts keyword occurrences', async context => {
+  const directory = await mkdtemp(join(tmpdir(), 'quantum-research-'));
+  context.after(() => rm(directory, { recursive: true }));
+  const csv = join(directory, 'quantum_research.csv');
+  await writeFile(csv, [
+    'openalex_id,year,categories,keywords',
+    'a,2024, finance ; tech ; finance, Risk ; QUANTUM',
+    'a,2024,finance,risk',
+    'a,2025,finance,',
+    'b,2025,tech,quantum',
+    'c,invalid,finance, risk ',
+    'd,2026,,quantum',
+    ',2025,tech,',
+  ].join('\n'));
+  const summary = execFileSync('python3', ['-c',
+    'import json, sys; from pathlib import Path; from scripts.build_research_summary import summarize; print(json.dumps(summarize(Path(sys.argv[1]))))',
+    csv,
+  ], { cwd: new URL('..', import.meta.url), encoding: 'utf8', env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' } });
+  assert.deepEqual(JSON.parse(summary), {
+    uniquePublications: 4,
+    categoryCounts: [{ id: 'tech', count: 2 }, { id: 'finance', count: 1 }],
+    points: [{ year: 2024, counts: { finance: 1, tech: 1 } }, { year: 2025, counts: { finance: 1, tech: 1 } }],
+    topKeywords: [{ label: 'risk', count: 3 }, { label: 'quantum', count: 3 }],
   });
-});
-
-test('bundled snapshot includes the 369 catalogue rows and starts in 1994', async () => {
-  const input = await readFile(new URL('../public/data/research-snapshot.csv', import.meta.url), 'utf8');
-  const data = parseResearchCsv(input);
-  assert.equal(data.validRows, 369);
-  assert.equal(data.skippedRows, 0);
-  assert.equal(data.points[0].year, 1994);
-  assert.deepEqual(data.points.at(-1), { year: 2026, A: 25, B: 31, C: 9, D: 32 });
-});
-
-test('rejects HTML responses, missing headers and private edit links as CSV inputs', () => {
-  assert.throws(() => parseResearchCsv('<html>Sign in</html>'), /HTML/);
-  assert.throws(() => parseResearchCsv('Date,Category\n2025,A'), /Tahun dan Kelompok/);
-  assert.throws(() => validateSheetsCsvUrl('https://docs.google.com/spreadsheets/d/sheet-id/edit'), /CSV/);
-  assert.throws(() => validateSheetsCsvUrl('https://example.org/spreadsheets/d/e/demo/pub?output=csv'), /CSV/);
-  const url = 'https://docs.google.com/spreadsheets/d/e/demo/pub?gid=0&single=true&output=csv';
-  assert.equal(validateSheetsCsvUrl(url), url);
-});
-
-test('consecutive fetches reflect changed CSV contents', async context => {
-  const replies = ['Tahun,Kelompok\n2024,A', 'Tahun,Kelompok\n2024,A\n2024,A'];
-  context.mock.method(globalThis, 'fetch', async (_url, options) => {
-    assert.equal(options.cache, 'no-store');
-    return new Response(replies.shift());
-  });
-  const signal = new AbortController().signal;
-  const url = 'https://docs.google.com/spreadsheets/d/e/demo/pub?output=csv';
-  assert.equal((await loadResearchCsv(url, signal)).points[0].A, 1);
-  assert.equal((await loadResearchCsv(url, signal)).points[0].A, 2);
 });

@@ -26,8 +26,6 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
-        env:
-          VITE_RESEARCH_SHEET_CSV_URL: ${{ vars.VITE_RESEARCH_SHEET_CSV_URL }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
